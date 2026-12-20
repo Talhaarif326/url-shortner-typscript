@@ -1,0 +1,16 @@
+import z from 'zod';
+const signupRequestSchema = z
+    .object({
+    name: z.string('Name is Required'),
+    email: z.email('Email is Required'),
+    password: z.string('Password is Required').min(8),
+    confirmPassword: z.string('Password is Required').min(8),
+})
+    .refine((value) => value.password === value.confirmPassword, {
+    path: ['confirmPassword'],
+    message: 'Password Do Not Match',
+});
+export default {
+    signupRequestSchema,
+};
+//# sourceMappingURL=authValidation.js.map

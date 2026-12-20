@@ -1,0 +1,1 @@
+{"version":3,"file":"healthCheck.route.js","sourceRoot":"","sources":["../../src/routes/healthCheck.route.ts"],"names":[],"mappings":"AAAA,OAAO,OAAO,EAAE,EAAe,MAAM,SAAS,CAAC;AAC/C,OAAO,gBAAgB,MAAM,yCAAyC,CAAC;AAEvE,MAAM,MAAM,GAAW,OAAO,CAAC,MAAM,EAAE,CAAC;AAExC,MAAM,CAAC,KAAK,CAAC,SAAS,CAAC,CAAC,GAAG,CAAC,gBAAgB,CAAC,WAAW,CAAC,CAAC;AAE1D,eAAe,MAAM,CAAC"}
