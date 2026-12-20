@@ -3,10 +3,12 @@ const signupRequestSchema = z
     .object({
     name: z.string('Name is Required'),
     email: z.email('Email is Required'),
-    password: z.string().min(8),
+    password: z.string('Password must be at least 8 characters').min(8),
     confirmPassword: z.string().min(8),
 })
-    .refine((value) => value.password === value.confirmPassword, {
+    .refine((value) => value.password.length < 8 ||
+    value.confirmPassword.length < 8 ||
+    value.password === value.confirmPassword, {
     path: ['confirmPassword'],
     message: 'Password Do Not Match',
 });
