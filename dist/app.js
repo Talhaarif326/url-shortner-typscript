@@ -10,7 +10,14 @@ app.use(cors({
 }));
 app.use(express.json());
 import healthCheckRouter from "./routes/healthCheck.route.js";
+import authRouter from "./routes/auth.routes.js";
+import globalErrorHandle from "./utils/errorHandler.js";
+import AppError from "./utils/appError.js";
 app.use('/api/v1', healthCheckRouter);
-app.use('/api/v1/users');
+app.use('/api/v1/users', authRouter);
+app.all('*anything', (req, res, next) => {
+    next(new AppError(404, 'fail', 'Route not found'));
+});
+app.use(globalErrorHandle);
 export default app;
 //# sourceMappingURL=app.js.map

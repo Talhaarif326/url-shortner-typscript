@@ -5,14 +5,14 @@ const userSchema = new mongoose.Schema({
   name: {
     type: String,
     required: true,
-    unique: true,
+    unique: [true, 'Username Already exist'],
     lowercase: true,
     trim: true,
   },
   email: {
     type: String,
     required: true,
-    unique: true,
+    unique: [true, 'Email Already exist'],
     lowercase: true,
     trim: true,
   },
@@ -44,14 +44,14 @@ userSchema.pre('save', async function () {
   this.set('confirmPassword', undefined);
 });
 
-userSchema.methods.comparePasswords(async function (
+userSchema.methods.comparePasswords = async function (
   this: {
     password: string;
   },
   userProvidedPassword: string,
 ) {
   return await bcrypt.compare(userProvidedPassword, this.password);
-});
+};
 
 const UserModel = mongoose.model('User', userSchema);
 

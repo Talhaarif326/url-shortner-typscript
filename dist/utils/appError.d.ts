@@ -1,10 +1,7 @@
 declare class AppError extends Error {
     readonly statusCode: number;
-    readonly error: unknown[];
-    constructor(statusCode: number, message: string, error: unknown, stack?: string);
+    readonly status: string;
+    constructor(statusCode: number, status: string, message: string);
 }
-declare const _default: {
-    AppError: typeof AppError;
-};
-export default _default;
+export default AppError;
 //# sourceMappingURL=appError.d.ts.map

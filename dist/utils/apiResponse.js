@@ -1,8 +1,10 @@
 class ApiResponse {
+    statusCode;
     status;
     message;
     data;
-    constructor(status, message, data) {
+    constructor(statusCode, status, message, data) {
+        this.statusCode = statusCode;
         this.status = status;
         this.message = message;
         this.data = data;

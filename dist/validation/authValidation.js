@@ -3,8 +3,8 @@ const signupRequestSchema = z
     .object({
     name: z.string('Name is Required'),
     email: z.email('Email is Required'),
-    password: z.string('Password is Required').min(8),
-    confirmPassword: z.string('Password is Required').min(8),
+    password: z.string().min(8),
+    confirmPassword: z.string().min(8),
 })
     .refine((value) => value.password === value.confirmPassword, {
     path: ['confirmPassword'],
