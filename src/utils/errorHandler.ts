@@ -10,6 +10,7 @@ interface AppErrorType extends Error {
   statusCode: number;
   status: string;
   message: string;
+  code: string;
 }
 
 const sendDevelopmentError = (err: AppErrorType, res: Response) => {
@@ -43,7 +44,7 @@ const globalErrorHandle: ErrorRequestHandler = (
   if (process.env.NODE_ENV === 'development') {
     sendDevelopmentError(err, res);
   } else {
-    if (err.name === 'MongooseError') {
+    if (err.code === 'E11000') {
       handleDbError(err, res);
     }
     sendProdError(err, res);

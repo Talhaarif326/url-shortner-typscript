@@ -5,7 +5,6 @@ const userSchema = new mongoose.Schema({
   name: {
     type: String,
     required: true,
-    unique: [true, 'Username Already exist'],
     lowercase: true,
     trim: true,
   },
@@ -19,29 +18,22 @@ const userSchema = new mongoose.Schema({
   password: {
     type: String,
     required: true,
-    minlength: 6,
-  },
-  confirmPassword: {
-    type: String,
-    validate: {
-      validator: function (this: { password: string }, value: string) {
-        return value === this.password;
-      },
-      message: 'Passwords do not match',
-    },
+    minlength: 8,
+    select: false,
   },
   forgotPasswordToken: {
     type: String,
+    select: false,
   },
   forgotPasswordTokenExpiry: {
     type: Date,
+    select: false,
   },
 });
 
 userSchema.pre('save', async function () {
   if (!this.isModified('password')) return;
-  await bcrypt.hash(this.password, 10);
-  this.set('confirmPassword', undefined);
+  this.password = await bcrypt.hash(this.password, 10);
 });
 
 userSchema.methods.comparePasswords = async function (

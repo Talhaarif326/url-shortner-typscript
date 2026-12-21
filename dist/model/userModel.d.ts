@@ -3,7 +3,6 @@ declare const UserModel: mongoose.Model<{
     name: string;
     email: string;
     password: string;
-    confirmPassword?: string | null;
     forgotPasswordToken?: string | null;
     forgotPasswordTokenExpiry?: NativeDate | null;
 }, {}, {}, {
@@ -12,7 +11,6 @@ declare const UserModel: mongoose.Model<{
     name: string;
     email: string;
     password: string;
-    confirmPassword?: string | null;
     forgotPasswordToken?: string | null;
     forgotPasswordTokenExpiry?: NativeDate | null;
 }, {
@@ -21,7 +19,6 @@ declare const UserModel: mongoose.Model<{
     name: string;
     email: string;
     password: string;
-    confirmPassword?: string | null;
     forgotPasswordToken?: string | null;
     forgotPasswordTokenExpiry?: NativeDate | null;
 } & {
@@ -34,14 +31,12 @@ declare const UserModel: mongoose.Model<{
     name: string;
     email: string;
     password: string;
-    confirmPassword?: string | null;
     forgotPasswordToken?: string | null;
     forgotPasswordTokenExpiry?: NativeDate | null;
 }, mongoose.Document<unknown, {}, {
     name: string;
     email: string;
     password: string;
-    confirmPassword?: string | null;
     forgotPasswordToken?: string | null;
     forgotPasswordTokenExpiry?: NativeDate | null;
 }, {
@@ -50,7 +45,6 @@ declare const UserModel: mongoose.Model<{
     name: string;
     email: string;
     password: string;
-    confirmPassword?: string | null;
     forgotPasswordToken?: string | null;
     forgotPasswordTokenExpiry?: NativeDate | null;
 } & {
@@ -63,7 +57,6 @@ declare const UserModel: mongoose.Model<{
     name: string;
     email: string;
     password: string;
-    confirmPassword?: string | null;
     forgotPasswordToken?: string | null;
     forgotPasswordTokenExpiry?: NativeDate | null;
 } & {
@@ -74,7 +67,6 @@ declare const UserModel: mongoose.Model<{
     name: string;
     email: string;
     password: string;
-    confirmPassword?: string | null;
     forgotPasswordToken?: string | null;
     forgotPasswordTokenExpiry?: NativeDate | null;
 } & {

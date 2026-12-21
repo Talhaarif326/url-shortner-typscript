@@ -22,7 +22,7 @@ const globalErrorHandle = (err, req, res, next) => {
         sendDevelopmentError(err, res);
     }
     else {
-        if (err.name === 'MongooseError') {
+        if (err.code === 'E11000') {
             handleDbError(err, res);
         }
         sendProdError(err, res);

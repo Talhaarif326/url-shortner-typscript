@@ -3,7 +3,7 @@ import z from 'zod';
 const signupRequestSchema = z
   .object({
     name: z.string('Name is Required'),
-    email: z.email('Email is Required'),
+    email: z.email('Please Provide a Valid Email'),
     password: z.string('Password must be at least 8 characters').min(8),
     confirmPassword: z.string().min(8),
   })
