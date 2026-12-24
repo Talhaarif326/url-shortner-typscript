@@ -1,7 +1,21 @@
 import mongoose from 'mongoose';
 import bcrypt from 'bcrypt';
 
-const userSchema = new mongoose.Schema({
+type IUser = {
+  name: string;
+  email: string;
+  password: string;
+  forgotPasswordToken?: string | null;
+  forgotPasswordTokenExpiry?: Date | null;
+};
+
+type IUserMethods = {
+  comparePassword: (userProvidedPassword: string) => Promise<boolean>;
+};
+
+type UserModel = mongoose.Model<IUser, IUserMethods>;
+
+const userSchema = new mongoose.Schema<IUser, UserModel, IUserMethods>({
   name: {
     type: String,
     required: true,
@@ -36,7 +50,7 @@ userSchema.pre('save', async function () {
   this.password = await bcrypt.hash(this.password, 10);
 });
 
-userSchema.methods.comparePasswords = async function (
+userSchema.methods.comparePassword = async function (
   this: {
     password: string;
   },

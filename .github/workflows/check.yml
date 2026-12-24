@@ -1,0 +1,24 @@
+name: Check
+env:
+  JWT_SECRET: ci-test-secret-key-do-not-use-in-prod
+  JWT_EXPIRES_IN: 1d
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - '.github/workflows/**'
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Use Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: true
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - run: npm test

@@ -6,9 +6,11 @@ type AsyncFunction<T extends Request = Request> = (
   next: NextFunction,
 ) => Promise<unknown>;
 
-const catchAsync = (fn: AsyncFunction): RequestHandler => {
+const catchAsync = <T extends Request = Request>(
+  fn: AsyncFunction<T>,
+): RequestHandler => {
   return (req: Request, res: Response, next: NextFunction) => {
-    return fn(req, res, next).catch(next);
+    return fn(req as T, res, next).catch(next);
   };
 };
 

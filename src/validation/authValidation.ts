@@ -18,6 +18,12 @@ const signupRequestSchema = z
     },
   );
 
+const loginRequestSchema = z.object({
+  email: z.email('Please Provide a Valid Email'),
+  password: z.string('Password is Required').min(8),
+});
+
 export default {
   signupRequestSchema,
+  loginRequestSchema,
 };

@@ -1,7 +1,8 @@
+/* eslint-disable no-console */
 import app from './app.ts';
 import mongoose from 'mongoose';
 
-const PORT = process.env.PORT || 3000;
+const PORT = Number(process.env.PORT) || 3000;
 
 try {
   await mongoose.connect(process.env.MONGODB_URL as string);
@@ -11,6 +12,6 @@ try {
   process.exit(1);
 }
 
-app.listen(PORT, () => {
+app.listen(PORT, '0.0.0.0', () => {
   console.log(`Server listening on port ${PORT}`);
 });

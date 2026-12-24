@@ -12,4 +12,8 @@ router
     authController.signup,
   );
 
+router
+  .route('/login')
+  .post(validateBody(authValidation.loginRequestSchema), authController.login);
+
 export default router;
