@@ -1,9 +1,28 @@
 import 'dotenv/config';
 
+import helmet from 'helmet';
+import rateLimit from 'express-rate-limit';
+import { xss } from 'express-xss-sanitizer';
+import hpp from 'hpp';
+
 import express, { type Express } from 'express';
 import cors from 'cors';
 
 const app: Express = express();
+app.use(
+  rateLimit({
+    windowMs: 15 * 60 * 1000, // 15 minutes
+    max: 100, // limit each IP to 100 requests per windowMs
+    message: new ApiResponse(
+      429,
+      'fail',
+      'Too many requests from this IP, please try again later.',
+    ),
+  }),
+);
+app.use(helmet());
+app.use(xss());
+app.use(hpp());
 app.use(
   cors({
     origin: process.env.ORIGIN,
@@ -19,6 +38,7 @@ import authRouter from './routes/auth.routes.ts';
 import urlRouter from './routes/url.Routes.ts';
 import globalErrorHandle from './utils/errorHandler.ts';
 import AppError from './utils/appError.ts';
+import ApiResponse from './utils/apiResponse.ts';
 
 app.use('/api/v1', healthCheckRouter);
 app.use('/api/v1/users', authRouter);

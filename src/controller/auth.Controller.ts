@@ -10,9 +10,32 @@ import jwt, { type JwtPayload } from 'jsonwebtoken';
 type signupBody = z.infer<typeof authValidation.signupRequestSchema>;
 type loginBody = z.infer<typeof authValidation.loginRequestSchema>;
 
-interface CustomeJwtPayload extends JwtPayload {
+interface CustomAuthPayload extends JwtPayload {
   id: string;
 }
+
+const getJwtSigningConfig = () => {
+  const jwtSecret = process.env.JWT_SECRET;
+  const expiresIn = Number(process.env.JWT_EXPIRES_IN);
+
+  if (!jwtSecret) {
+    throw new AppError(
+      500,
+      'fail',
+      'FATAL: JWT_SECRET environment variable is not defined.',
+    );
+  }
+
+  if (!Number.isSafeInteger(expiresIn) || expiresIn <= 0) {
+    throw new AppError(
+      500,
+      'fail',
+      'JWT_EXPIRES_IN must be a positive integer number of seconds.',
+    );
+  }
+
+  return { jwtSecret, expiresIn };
+};
 
 const signup = catchAsync(
   async (req: Request<object, unknown, signupBody>, res: Response) => {
@@ -24,6 +47,8 @@ const signup = catchAsync(
       throw new AppError(400, 'fail', 'User with this email already exists');
     }
 
+    const { jwtSecret, expiresIn } = getJwtSigningConfig();
+
     const user = await UserModel.create({
       name,
       email,
@@ -34,16 +59,7 @@ const signup = catchAsync(
       throw new AppError(400, 'fail', 'The User Could not be Created');
     }
 
-    const jwtSecret = process.env.JWT_SECRET;
-
-    if (!jwtSecret) {
-      throw new AppError(
-        400,
-        'fail',
-        'FATAL:  JWT_SECRET environment variable is not defined.',
-      );
-    }
-    const token = jwt.sign({ id: user._id }, jwtSecret);
+    const token = jwt.sign({ id: user._id }, jwtSecret, { expiresIn });
 
     res.status(201).json(
       new ApiResponse(201, 'success', 'User created successfully', {
@@ -71,16 +87,8 @@ const login = catchAsync(
       throw new AppError(401, 'fail', 'Invalid credentials');
     }
 
-    const jwtSecret = process.env.JWT_SECRET;
-
-    if (!jwtSecret) {
-      throw new AppError(
-        400,
-        'fail',
-        'FATAL:  JWT_SECRET environment variable is not defined.',
-      );
-    }
-    const token = jwt.sign({ id: user._id }, jwtSecret);
+    const { jwtSecret, expiresIn } = getJwtSigningConfig();
+    const token = jwt.sign({ id: user._id }, jwtSecret, { expiresIn });
 
     res.status(200).json(
       new ApiResponse(200, 'success', 'Login successful', {
@@ -120,7 +128,7 @@ const protect = catchAsync(
       );
     }
 
-    const decoded = jwt.verify(token, jwtSecret) as CustomeJwtPayload;
+    const decoded = jwt.verify(token, jwtSecret) as CustomAuthPayload;
 
     const currentUser = await UserModel.findById(decoded.id);
 

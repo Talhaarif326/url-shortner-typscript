@@ -10,26 +10,30 @@ type IUrl = {
 
 type IUrlModel = mongoose.Model<IUrl>;
 
-const urlSchema = new mongoose.Schema<IUrl, IUrlModel>({
-  originalUrl: {
-    type: String,
-    required: true,
+const urlSchema = new mongoose.Schema<IUrl, IUrlModel>(
+  {
+    originalUrl: {
+      type: String,
+      required: true,
+    },
+    shortUrl: {
+      type: String,
+      required: true,
+      unique: true,
+    },
+    user: {
+      type: mongoose.Types.ObjectId,
+      ref: 'User',
+      required: true,
+    },
+    createdAt: {
+      type: Date,
+      default: Date.now,
+      expires: '24h',
+    },
   },
-  shortUrl: {
-    type: String,
-    required: true,
-    unique: true,
-  },
-  user: {
-    type: mongoose.Types.ObjectId,
-    ref: 'User',
-  },
-  createdAt: {
-    type: Date,
-    default: Date.now,
-    expires: ' 24h',
-  },
-});
+  { timestamps: true },
+);
 
 const UrlModel = mongoose.model('Url', urlSchema);
 

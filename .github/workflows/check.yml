@@ -1,7 +1,7 @@
 name: Check
 env:
   JWT_SECRET: ci-test-secret-key-do-not-use-in-prod
-  JWT_EXPIRES_IN: 1d
+  JWT_EXPIRES_IN: '86400'
 on:
   push:
     branches:
@@ -21,4 +21,6 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
       - run: npm ci
+      - run: npm run lint
+      - run: npm run build
       - run: npm test

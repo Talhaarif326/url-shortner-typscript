@@ -2,7 +2,7 @@
 import app from './app.ts';
 import mongoose from 'mongoose';
 
-const PORT = Number(process.env.PORT) || 3000;
+const PORT = Number(process.env.PORT) || 8000;
 
 try {
   await mongoose.connect(process.env.MONGODB_URL as string);

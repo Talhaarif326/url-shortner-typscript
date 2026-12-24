@@ -1,6 +1,6 @@
 # URL Shortener API
 
-A TypeScript, Express, and MongoDB backend. The API currently provides a health check and user signup endpoint.
+A TypeScript, Express, and MongoDB API for user authentication and URL shortening.
 
 ## Requirements
 
@@ -19,12 +19,14 @@ A TypeScript, Express, and MongoDB backend. The API currently provides a health 
 
    ```env
    MONGODB_URL=mongodb://127.0.0.1:27017/url-shortener
-   PORT=3000
+   PORT=8000
    ORIGIN=http://localhost:5173
    NODE_ENV=development
+   JWT_SECRET=replace-with-a-long-random-secret
+   JWT_EXPIRES_IN=86400
    ```
 
-   Set `MONGODB_URL` to your MongoDB connection URI and `ORIGIN` to the origin permitted to make cross-origin requests. `PORT` is optional and defaults to `3000`.
+   Set `MONGODB_URL` to your MongoDB connection URI, `ORIGIN` to the origin permitted to make cross-origin requests, and `JWT_SECRET` to a strong private signing secret. `PORT` is optional and defaults to `8000`. `JWT_EXPIRES_IN` sets token lifetime in seconds; `86400` is one day.
 
 3. Start the development server:
 
@@ -64,6 +66,53 @@ Request body:
 
 The signup request validates the name, email, password length (at least 8 characters), and matching passwords.
 
+### Log in
+
+```http
+POST /api/v1/users/login
+Content-Type: application/json
+```
+
+Request body:
+
+```json
+{
+  "email": "taylor@example.com",
+  "password": "example-password"
+}
+```
+
+Signup and login responses include an authentication token at `data.token`.
+
+### Create a short URL
+
+```http
+POST /api/v1/urls/shorten
+Authorization: Bearer <token>
+Content-Type: application/json
+```
+
+Request body:
+
+```json
+{
+  "originalUrl": "https://example.com/a/long/path"
+}
+```
+
+### List your short URLs
+
+```http
+GET /api/v1/urls
+Authorization: Bearer <token>
+```
+
+### Redirect using a short URL
+
+```http
+GET /api/v1/urls/:shortCode
+```
+
 ## Scripts
 
 | Command                | Description                                |
@@ -71,6 +120,7 @@ The signup request validates the name, email, password length (at least 8 charac
 | `npm run dev`          | Compile and run the server with watch mode |
 | `npm run build`        | Compile TypeScript into `dist/`            |
 | `npm start`            | Run the compiled server                    |
+| `npm test`             | Run the Vitest test suite                  |
 | `npm run lint`         | Lint the project                           |
 | `npm run format`       | Format project files with Prettier         |
 | `npm run format:check` | Check formatting                           |

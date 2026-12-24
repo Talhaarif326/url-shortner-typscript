@@ -22,12 +22,13 @@ const generateShortCode = catchAsync(async (req: Request, res: Response) => {
     throw new AppError(400, 'fail', 'Original URL is required');
   }
 
-  const existingShortUrl = await UrlModel.findOne({ originalUrl });
+  const existingShortUrl = await UrlModel.findOne({
+    originalUrl,
+    user: req.user.id,
+    updatedAt: { $gt: new Date(Date.now() - 24 * 60 * 60 * 1000) },
+  });
 
-  if (
-    existingShortUrl &&
-    existingShortUrl.createdAt > new Date(Date.now() - 24 * 60 * 60 * 1000)
-  ) {
+  if (existingShortUrl) {
     urlSlug = existingShortUrl.shortUrl;
   } else {
     urlSlug = nanoid(7);
@@ -75,7 +76,7 @@ const getUrls = catchAsync(async (req: Request, res: Response) => {
     'originalUrl shortUrl',
   );
 
-  if (!allUrls) {
+  if (allUrls.length === 0) {
     throw new AppError(404, 'fail', 'No URLs found');
   }
   res

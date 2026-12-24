@@ -42,12 +42,12 @@ const globalErrorHandle: ErrorRequestHandler = (
   err.message = err.message || 'error';
 
   if (process.env.NODE_ENV === 'development') {
-    sendDevelopmentError(err, res);
+    return sendDevelopmentError(err, res);
   } else {
     if (err.code === 'E11000') {
-      handleDbError(err, res);
+      return handleDbError(err, res);
     }
-    sendProdError(err, res);
+    return sendProdError(err, res);
   }
 };
 
