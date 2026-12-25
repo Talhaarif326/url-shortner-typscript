@@ -1,98 +1,66 @@
 # URL Shortener API
 
-A TypeScript, Express, and MongoDB API for user authentication and URL shortening.
+A TypeScript REST API for account signup/login and creating, listing, and redirecting short URLs. It uses Express and MongoDB.
+
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Express](https://img.shields.io/badge/Express-000000?style=flat-square&logo=express&logoColor=white)](https://expressjs.com/)
+[![MongoDB](https://img.shields.io/badge/MongoDB-47A248?style=flat-square&logo=mongodb&logoColor=white)](https://www.mongodb.com/)
+
+## Features
+
+- Sign up and log in with JWT-based authentication.
+- Create short links and list links belonging to the authenticated user.
+- Redirect a short code to its original URL.
+- Validate request bodies with Zod and apply HTTP security middleware, sanitization, and rate limiting.
 
 ## Requirements
 
-- Node.js and npm
-- A MongoDB instance and its connection URI
+- Node.js and npm.
+- MongoDB, local or hosted.
 
-## Getting started
+## Run locally
 
-1. Install dependencies:
+```bash
+git clone https://github.com/Talhaarif326/url-shortner-typscript.git
+cd url-shortner-typscript
+npm ci
+```
 
-   ```sh
-   npm install
-   ```
+Create a `.env` file in the repository root. `.env.example` contains the same variables:
 
-2. Create a `.env` file in the project root:
+```dotenv
+MONGODB_URL=mongodb://127.0.0.1:27017/url-shortener
+PORT=8000
+ORIGIN=http://localhost:5173
+NODE_ENV=development
+JWT_SECRET=replace-with-a-long-random-secret
+JWT_EXPIRES_IN=86400
+```
 
-   ```env
-   MONGODB_URL=mongodb://127.0.0.1:27017/url-shortener
-   PORT=8000
-   ORIGIN=http://localhost:5173
-   NODE_ENV=development
-   JWT_SECRET=replace-with-a-long-random-secret
-   JWT_EXPIRES_IN=86400
-   ```
+Use a private, randomly generated `JWT_SECRET`. `JWT_EXPIRES_IN` is the token lifetime in seconds. `ORIGIN` should be the browser origin allowed by CORS.
 
-   Set `MONGODB_URL` to your MongoDB connection URI, `ORIGIN` to the origin permitted to make cross-origin requests, and `JWT_SECRET` to a strong private signing secret. `PORT` is optional and defaults to `8000`. `JWT_EXPIRES_IN` sets token lifetime in seconds; `86400` is one day.
+Start in watch mode:
 
-3. Start the development server:
+```bash
+npm run dev
+```
 
-   ```sh
-   npm run dev
-   ```
-
-   The server connects to MongoDB before listening. The development command compiles TypeScript and watches for source changes.
+The API listens on port `8000` by default and connects to MongoDB before accepting requests.
 
 ## API
 
-The API base path is `/api/v1`.
+All API routes are under `/api/v1`.
 
-### Health check
+| Method | Path | Purpose |
+|---|---|---|
+| `GET` | `/health` | Health check |
+| `POST` | `/users/signup` | Create an account |
+| `POST` | `/users/login` | Log in and receive a token |
+| `POST` | `/urls/shorten` | Create a short URL (Bearer token required) |
+| `GET` | `/urls` | List the signed-in user's URLs (Bearer token required) |
+| `GET` | `/urls/:shortCode` | Redirect to the original URL |
 
-```http
-GET /api/v1/health
-```
-
-### Sign up
-
-```http
-POST /api/v1/users/signup
-Content-Type: application/json
-```
-
-Request body:
-
-```json
-{
-  "name": "Taylor",
-  "email": "taylor@example.com",
-  "password": "example-password",
-  "confirmPassword": "example-password"
-}
-```
-
-The signup request validates the name, email, password length (at least 8 characters), and matching passwords.
-
-### Log in
-
-```http
-POST /api/v1/users/login
-Content-Type: application/json
-```
-
-Request body:
-
-```json
-{
-  "email": "taylor@example.com",
-  "password": "example-password"
-}
-```
-
-Signup and login responses include an authentication token at `data.token`.
-
-### Create a short URL
-
-```http
-POST /api/v1/urls/shorten
-Authorization: Bearer <token>
-Content-Type: application/json
-```
-
-Request body:
+To shorten a URL, send a JSON body such as:
 
 ```json
 {
@@ -100,34 +68,15 @@ Request body:
 }
 ```
 
-### List your short URLs
-
-```http
-GET /api/v1/urls
-Authorization: Bearer <token>
-```
-
-### Redirect using a short URL
-
-```http
-GET /api/v1/urls/:shortCode
-```
+Pass the login token as `Authorization: Bearer <token>` when calling protected endpoints.
 
 ## Scripts
 
-| Command                | Description                                |
-| ---------------------- | ------------------------------------------ |
-| `npm run dev`          | Compile and run the server with watch mode |
-| `npm run build`        | Compile TypeScript into `dist/`            |
-| `npm start`            | Run the compiled server                    |
-| `npm test`             | Run the Vitest test suite                  |
-| `npm run lint`         | Lint the project                           |
-| `npm run format`       | Format project files with Prettier         |
-| `npm run format:check` | Check formatting                           |
-
-Build before starting with `npm start`:
-
-```sh
-npm run build
-npm start
-```
+| Command | Description |
+|---|---|
+| `npm run dev` | Compile and run with TypeScript and Node watch mode |
+| `npm run build` | Compile TypeScript into `dist/` |
+| `npm start` | Run the compiled server |
+| `npm test` | Run the Vitest suite |
+| `npm run lint` | Lint the project |
+| `npm run format:check` | Check formatting |
