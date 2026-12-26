@@ -4,11 +4,13 @@ import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import { xss } from 'express-xss-sanitizer';
 import hpp from 'hpp';
+import morgan from 'morgan';
 
 import express, { type Express } from 'express';
 import cors from 'cors';
 
 const app: Express = express();
+app.use(morgan('dev'));
 app.use(
   rateLimit({
     windowMs: 15 * 60 * 1000, // 15 minutes
