@@ -46,12 +46,6 @@ app.use('/api/v1', healthCheckRouter);
 app.use('/api/v1/users', authRouter);
 app.use('/api/v1/urls', urlRouter);
 
-app.get('/', (req, res) => {
-  res
-    .status(200)
-    .json({ status: 'ok', message: 'URL Shortener API is running' });
-});
-
 app.all('*anything', (req, res, next) => {
   next(new AppError(404, 'fail', 'Route not found'));
 });
