@@ -1,7 +1,4 @@
 name: Check
-env:
-  JWT_SECRET: ${{vars.JWT_SECRET}}
-  JWT_EXPIRES_IN: ${{vars.JWT_EXPIRES_IN}}
 on:
   push:
     branches:
@@ -11,6 +8,10 @@ on:
   workflow_dispatch:
 jobs:
   check:
+    environment: url-shortener
+    env:
+      JWT_SECRET: ${{secrets.JWT_SECRET}}
+      JWT_EXPIRES_IN: ${{vars.JWT_EXPIRES_IN}}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -26,6 +27,7 @@ jobs:
       - run: npm test
   build:
     needs: [check]
+    environment: url-shortener
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
@@ -38,7 +40,7 @@ jobs:
         uses: docker/build-push-action@v7
         with:
           context: .
-          platform: linux/amd64
+          platforms: linux/amd64
           push: false
           load: true
           tags: ${{vars.DOCKER_USERNAME}}/url-shortener:latest
@@ -54,6 +56,7 @@ jobs:
 
   deploy:
     needs: [check, build]
+    environment: url-shortener
     runs-on: ubuntu-latest
     steps:
       - name: Deploy to the Render
