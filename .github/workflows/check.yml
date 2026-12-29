@@ -1,7 +1,7 @@
 name: Check
 env:
-  JWT_SECRET: ci-test-secret-key-do-not-use-in-prod
-  JWT_EXPIRES_IN: '86400'
+  JWT_SECRET: ${{vars.JWT_SECRET}}
+  JWT_EXPIRES_IN: ${{vars.JWT_EXPIRES_IN}}
 on:
   push:
     branches:
@@ -24,3 +24,37 @@ jobs:
       - run: npm run lint
       - run: npm run build
       - run: npm test
+  build:
+    needs: [check]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Build Docker Image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platform: linux/amd64
+          push: false
+          load: true
+          tags: ${{vars.DOCKER_USERNAME}}/url-shortener:latest
+
+      - name: Login To Docker Hub
+        uses: docker/login-action@v4
+        with:
+          username: ${{vars.DOCKER_USERNAME}}
+          password: ${{secrets.DOCKER_PASSWORD}}
+
+      - name: Push Image to Docker Hub
+        run: docker push ${{ vars.DOCKER_USERNAME }}/url-shortener:latest
+
+  deploy:
+    needs: [check, build]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to the Render
+        run: curl -fsS "${{secrets.RENDER_DEPLOY_HOOK}}"
