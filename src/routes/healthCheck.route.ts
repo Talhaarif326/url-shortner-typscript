@@ -3,6 +3,6 @@ import healthController from '../controller/healthCheck.Controller.ts';
 
 const router: Router = express.Router();
 
-router.route('/').get(healthController.healthCheck);
+router.route('/health').get(healthController.healthCheck);
 
 export default router;
